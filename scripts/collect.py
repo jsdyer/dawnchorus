@@ -8,11 +8,15 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://xeno-canto.org/api/3/recordings'
-SPECIES = ('Turdus migratorius', 'Melospiza melodia', 'Poecile atricapillus', 'Corvus corax', 'Agelaius phoeniceus', 'Zonotrichia leucophrys')
+# One scientific roster for the browser and the weekly collector.
+SPECIES = tuple(json.loads((ROOT/'web/species.mjs').read_text().strip().removeprefix('export const names = ').removesuffix(';')))
 PLACES = {'British Columbia':'pacific','Nova Scotia':'atlantic','New Brunswick':'atlantic','Prince Edward Island':'atlantic','Newfoundland':'atlantic'}
 PER_PAGE = 100
 MAX_BYTES = 8_000_000
-COVERAGE = 'Six focal species; locality-text matches for British Columbia and four Atlantic provinces; first 100 results per species/province query. Not a complete inventory or evidence of regional dialect.'
+COVERAGE = f'We look for {len(SPECIES)} species in British Columbia, Nova Scotia, New Brunswick, Prince Edward Island and Newfoundland. The first {PER_PAGE} matches per species and province are checked for usable records and licences. Locality wording can miss recordings.'
+def expected_scope(payload):
+    return {(s.get('species'),s.get('province')) for s in payload.get('sources',[])} == {(bird,place) for bird in SPECIES for place in PLACES}
+
 
 def now(): return datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
 def digest(data): return hashlib.sha256(data).hexdigest()
@@ -81,6 +85,7 @@ def collect(key):
     if not key: raise ValueError('XENO_CANTO_API_KEY is required for refresh; existing data is unchanged')
     rows={}; sources=[]
     for species in SPECIES:
+        print('Checking '+species,flush=True)
         for province in PLACES:
             query=f'grp:birds cnt:Canada sp:"{species}" loc:"{province}" id?:no'
             result,sha=request_json(query,key)
@@ -101,7 +106,7 @@ def collect(key):
 def validate(payload):
     if payload.get('schema')!=1 or payload.get('tool')!='dawnchorus' or payload.get('status') not in ('ready','pending'): raise ValueError('Invalid Dawn Chorus dataset')
     rows=payload.get('records')
-    if not isinstance(rows,list) or len(rows)>3000: raise ValueError('Invalid record bound')
+    if not isinstance(rows,list) or len(rows)>len(SPECIES)*len(PLACES)*PER_PAGE: raise ValueError('Invalid record bound')
     if payload['status']=='ready' and not rows: raise ValueError('Ready data must have records')
     if payload['status']=='pending' and rows: raise ValueError('Pending data cannot have records')
     ids=set()
@@ -142,14 +147,19 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--if-missing',action='store_true');args=parser.parse_args()
     if args.if_missing and (ROOT/'data/current.json').exists():
         existing=validate(json.loads((ROOT/'data/current.json').read_text()))
-        if existing['status']=='ready': print('Using saved source data');return
+        if existing['status']=='ready' and expected_scope(existing): print('Using saved source data');return
     key=os.environ.get('XENO_CANTO_API_KEY','').strip()
     if args.if_missing and not key and (ROOT/'data/current.json').exists():
         baseline=validate(json.loads((ROOT/'data/current.json').read_text()))
         if baseline['status']=='pending':
             print('No Actions credential is configured yet; retaining explicit pending collection state')
             return
-    rows,sources=collect(key);save(rows,sources)
+    rows,sources=collect(key)
+    if not expected_scope({'sources':sources}): raise ValueError('Incomplete source coverage')
+    shared={r['species'] for r in rows if r['coast']=='pacific'} & {r['species'] for r in rows if r['coast']=='atlantic'}
+    if len(shared)<7: raise ValueError('Too few species with both coasts represented. Review the source before replacing the saved collection.')
+    print(f'{len(shared)} species with recordings on both coasts')
+    save(rows,sources)
 if __name__=='__main__':
     try:main()
     except (ValueError,RuntimeError,OSError) as exc: raise SystemExit(str(exc)) from None

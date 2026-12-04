@@ -22,7 +22,7 @@ class CollectorTests(unittest.TestCase):
   response={'numRecordings':'200','numPages':2,'recordings':[RAW]}
   with patch.object(collect,'request_json',return_value=(response,'abc')) as fetch,patch.object(collect.time,'sleep'):
    rows,sources=collect.collect('test-only-credential')
-  self.assertEqual(fetch.call_count,30);self.assertEqual(len(sources),30);self.assertTrue(all(s['truncated'] for s in sources));self.assertNotIn('test-only-credential',json.dumps([rows,sources]));self.assertEqual(len(rows),1)
+  self.assertEqual(fetch.call_count,150);self.assertEqual(len(sources),150);self.assertTrue(collect.expected_scope(dict(sources=sources)));self.assertFalse(collect.expected_scope(dict(sources=sources[:-1])));self.assertTrue(all(s['truncated'] for s in sources));self.assertNotIn('test-only-credential',json.dumps([rows,sources]));self.assertEqual(len(rows),1)
  def test_empty_collection_and_auth_failure_preserve_saved_data(self):
   with patch.object(collect,'request_json',return_value=({'numRecordings':0,'numPages':0,'recordings':[]},'abc')),patch.object(collect.time,'sleep'):
    with self.assertRaisesRegex(ValueError,'No usable'):collect.collect('test')

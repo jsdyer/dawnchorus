@@ -25,9 +25,16 @@ def main():
     page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body=''))
     page.route('https://xeno-canto.org/**',lambda route:route.abort())
     page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/');page.wait_for_function("document.querySelector('#notice').textContent !== 'Loading the saved recording collection…'")
+    if page.locator('#bird option').count()>1:
+     chosen=page.locator('#bird option').last.get_attribute('value')
+     page.select_option('#bird',chosen)
+     assert page.inner_text('#selected-scientific')==chosen and 'bird=' in page.url
+     page.reload()
+     page.wait_for_function("bird => document.querySelector('#bird').value === bird",arg=chosen)
     assert page.locator('h1').inner_text().replace('\n',' ').strip()=='Dawn Chorus.'
     page.locator('#import-file').set_input_files({'name':'ci-fixture.json','mimeType':'application/json','buffer':json.dumps(fixture()).encode()})
-    page.wait_for_function("document.querySelectorAll('.recording-card').length === 2")
+    page.wait_for_function("document.querySelector('#import-status').textContent.includes('Opened ci-fixture.json')")
+    assert page.input_value('#bird')=='Turdus migratorius'
     assert page.locator('#selected-name').inner_text()=='American Robin';assert page.locator('img').count()==0
     assert page.locator('audio').count()==2;assert page.locator('audio').first.get_attribute('preload')=='none'
     assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/3/download'

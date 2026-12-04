@@ -1,4 +1,6 @@
-export const SPECIES = ['Turdus migratorius','Melospiza melodia','Poecile atricapillus','Corvus corax','Agelaius phoeniceus','Zonotrichia leucophrys'];
+import {names} from './species.mjs';
+export const SPECIES=Object.keys(names);
+const fold=value=>value.toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export const COASTS = ['pacific','atlantic'];
 export function safeURL(value, kind='source') {
   try { const u=new URL(value);const hosts=kind==='licence'?['creativecommons.org','www.creativecommons.org']:['xeno-canto.org','www.xeno-canto.org','audio.xeno-canto.org'];
@@ -6,7 +8,7 @@ export function safeURL(value, kind='source') {
   } catch {return '';}
 }
 export function validateDataset(data) {
-  if (!data||data.schema!==1||data.tool!=='dawnchorus'||!['ready','pending'].includes(data.status)||!Array.isArray(data.records)||data.records.length>3000) throw Error('Choose a Dawn Chorus snapshot JSON file (schema 1, up to 3,000 records).');
+  if (!data||data.schema!==1||data.tool!=='dawnchorus'||!['ready','pending'].includes(data.status)||!Array.isArray(data.records)||data.records.length>SPECIES.length*500) throw Error('Choose a Dawn Chorus snapshot JSON file (schema 1).');
   if (data.status==='ready'&&!data.records.length||data.status==='pending'&&data.records.length) throw Error('The snapshot status does not match its records.');
   const seen=new Set();
   const records=data.records.map(r=>{
@@ -20,12 +22,12 @@ export function validateDataset(data) {
   return {...data,records};
 }
 export function filterRecords(records,{search='',sound='all',quality='all',month='all'}={}) {
-  const needle=search.toLocaleLowerCase().trim();
-  return records.filter(r=>(!needle||[r.common_name,r.species,r.location,r.recordist,r.id].join(' ').toLocaleLowerCase().includes(needle))&&(sound==='all'||r.sound_type.toLowerCase().includes(sound))&&(quality==='all'||(quality==='ab'?['A','B'].includes(r.quality):r.quality==='A'))&&(month==='all'||r.recorded_at.slice(5,7)===month));
+  const needle=fold(search);
+  return records.filter(r=>(!needle||fold([r.common_name,names[r.species],r.species,r.location,r.recordist,r.id].join(' ')).includes(needle))&&(sound==='all'||r.sound_type.toLowerCase().includes(sound))&&(quality==='all'||(quality==='ab'?['A','B'].includes(r.quality):r.quality==='A'))&&(month==='all'||r.recorded_at.slice(5,7)===month));
 }
 export function groupSpecies(records,pairedOnly=true) {
   const groups=new Map();
-  for(const r of records){if(!groups.has(r.species)) groups.set(r.species,{name:r.species,common:r.common_name,pacific:[],atlantic:[]});groups.get(r.species)[r.coast].push(r);}
+  for(const r of records){if(!groups.has(r.species)) groups.set(r.species,{name:r.species,common:names[r.species]||r.common_name,pacific:[],atlantic:[]});groups.get(r.species)[r.coast].push(r);}
   return [...groups.values()].filter(g=>!pairedOnly||g.pacific.length&&g.atlantic.length).sort((a,b)=>a.common.localeCompare(b.common)).map(g=>({...g,pacific:rank(g.pacific),atlantic:rank(g.atlantic)}));
 }
 export function rank(records) {return [...records].sort((a,b)=>('ABCDE'.includes(a.quality)?'ABCDE'.indexOf(a.quality):9)-('ABCDE'.includes(b.quality)?'ABCDE'.indexOf(b.quality):9)||b.recorded_at.localeCompare(a.recorded_at)||a.id.localeCompare(b.id));}

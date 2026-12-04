@@ -23,3 +23,9 @@ test('links cannot transmit credentials and licence names preserve version',()=>
 test('CSV preserves attribution and protects formula-like source strings',()=>{
  const text=csv([record('XC1','pacific',{recordist:'=SUM(A1:A2)',location:'A "quoted", place'})]);assert.match(text,/'=SUM/);assert.match(text,/A ""quoted"", place/);assert.match(text,/licence_url/);
 });
+test('Canadian bird names and source aliases both find new paired species',()=>{
+ const pair=rows.slice(0,2).map(r=>({...r,species:'Gavia immer',common_name:'Great Northern Diver'}));
+ assert.equal(validateDataset({schema:1,tool:'dawnchorus',status:'ready',records:pair}).records.length,2);
+ assert.equal(groupSpecies(filterRecords(pair,{search:'common loon'}))[0].common,'Common Loon');
+ assert.equal(filterRecords(pair,{search:'diver'}).length,2);
+});

@@ -38,6 +38,9 @@ def main():
     assert page.locator('#selected-name').inner_text()=='American Robin';assert page.locator('img').count()==0
     assert page.locator('audio').count()==2;assert page.locator('audio').first.get_attribute('preload')=='none'
     assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/3/download'
+    page.locator('audio').first.dispatch_event('error')
+    assert 'did not load' in page.locator('.clip-status').first.inner_text()
+    assert page.get_by_role('link',name='Listen on xeno-canto · XC3').get_attribute('href')=='https://xeno-canto.org/3'
     page.get_by_label('Choose pacific recording').select_option('XC1');assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/1/download'
     page.locator('#sound').select_option('call');assert page.locator('#empty').is_visible();page.locator('#paired').uncheck();assert page.locator('.recording-card').count()==2;assert 'No matching recording' in page.locator('.recording-card.atlantic').inner_text()
     page.locator('#reset').click();page.locator('#quality').select_option('a');assert page.locator('#empty').is_visible();page.locator('#reset').click();page.locator('#search').fill('not-a-bird');assert page.locator('#empty').is_visible();page.locator('#reset').click()

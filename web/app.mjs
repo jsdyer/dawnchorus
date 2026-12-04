@@ -16,13 +16,16 @@ function recordCard(coast,rows){
     if(active.audio_url){
       const audio=el('audio');audio.controls=true;audio.preload='none';audio.src=active.audio_url;audio.setAttribute('aria-label',`${active.common_name}, ${coast}, ${active.id}`);
       const status=el('p','Original audio · plays from xeno-canto','clip-status');
-      audio.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause();});status.textContent='Listening to '+active.id+' · original, unmodified audio';});
+      status.setAttribute('role','status');
+      audio.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause();});status.textContent='Loading '+active.id+'…';});
+      audio.addEventListener('playing',()=>{status.textContent='Listening to '+active.id+' · original, unmodified audio';});
       audio.addEventListener('pause',()=>{if(!audio.error)status.textContent=audio.ended?'Recording finished':'Paused · '+active.id;});
-      audio.addEventListener('error',()=>{status.textContent='Audio could not load here. Open the source recording below to listen.';});content.append(audio,status);
+      audio.addEventListener('error',()=>{status.textContent='This clip did not load here. Listen on xeno-canto below or choose another recording.';});content.append(audio,status);
     }else content.append(el('p','Audio is unavailable in the source metadata. Open the source recording below.','clip-status'));
+    content.append(link('Listen on xeno-canto · '+active.id+' ↗',active.source_url));
     const dl=el('dl',undefined,'metadata');
     for(const [name,value] of [['Recorded',dateLabel(active.recorded_at)],['Sound',active.sound_type],['Quality / length',`${active.quality} / ${active.length||'not supplied'}`],['Uploaded',dateLabel(active.uploaded_at)]]){const box=el('div');box.append(el('dt',name),el('dd',value));dl.append(box);}
-    content.append(dl);const credit=el('p',undefined,'credit');credit.append(el('span','© '+active.recordist),el('br'),link(active.id+' · source recording ↗',active.source_url),el('br'),link(licenceName(active.licence_url)+' ↗',active.licence_url));content.append(credit);
+    content.append(dl);const credit=el('p',undefined,'credit');credit.append(el('span','© '+active.recordist),el('br'),link(licenceName(active.licence_url)+' ↗',active.licence_url));content.append(credit);
     if(active.remarks){const details=el('details');details.append(el('summary','Recordist’s notes'),el('p',active.remarks));content.append(details);}
   }
   choose.addEventListener('change',()=>{stopAudio();active=rows.find(r=>r.id===choose.value);render();});render();return card;

@@ -55,8 +55,13 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         data = root / "data"
         if data.exists():
-            validate(json.loads((data / "current.json").read_text()))
+            saved = json.loads((data / "current.json").read_text())
+            validate(saved)
             shutil.copytree(data, stage / "data")
+            # Let other CoolCode tools match birds without loading full recordings.
+            species = sorted({r["species"] for r in saved["records"] if r.get("audio_url")})
+            lookup = {"schema": 1, "checked_at": saved.get("checked_at"), "species": species}
+            (stage / "data/species.json").write_text(json.dumps(lookup), encoding="utf-8")
         else:
             raise ValueError("A saved source dataset or explicit pending state is required")
         if (root / "archive").exists():

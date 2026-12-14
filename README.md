@@ -4,7 +4,10 @@ A quiet listening room for comparing the **same bird species** in Pacific and At
 
 <!-- coolcode:guide -->
 Try the Common Loon, a Song Sparrow or a woodpecker. Pick a bird, play one recording on each coast, then change the recording or month. Clear the two-coast filter to hear birds with matches on just one side.
+Choose Find in Hotspot Ledger to check recent reports of the selected species. The reports and recordings can be from different places and dates.
 <!-- /coolcode:guide -->
+
+A [Common Loon comparison](https://coolcode.ca/dawnchorus/?bird=Gavia+immer&both=0#comparison-heading) opens directly at the players. The link uses the published scientific name and optionally carries the two public hotspot keys `a` and `b` back to Hotspot Ledger. Local imports disable the link. Each build publishes a lightweight `data/species.json` index of scientific names with an audio URL and the source check time. Audio stays at xeno-canto and the original per-recording credits and terms apply.
 
 ## Coverage and interpretation
 

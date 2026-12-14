@@ -31,9 +31,16 @@ class BuildTests(unittest.TestCase):
         self.assertIn('&lt;img', page)
         self.assertNotIn('<img', page)
         self.assertNotIn('{{', page)
-        self.assertIn('href="./style.css?v=flock"', page)
+        self.assertIn('href="./style.css?v=reports"', page)
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
+
+    def test_species_index_is_derived_from_available_audio(self):
+        build(self.root)
+        source = json.loads((self.root / "data/current.json").read_text())
+        lookup = json.loads((self.root / "dist/data/species.json").read_text())
+        names = sorted({r["species"] for r in source["records"] if r.get("audio_url")})
+        self.assertEqual(lookup, {"schema": 1, "species": names, "checked_at": source.get("checked_at")})
 
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [

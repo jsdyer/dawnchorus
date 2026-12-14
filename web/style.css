@@ -6,3 +6,6 @@
 .browse-layout,.comparison,.recording-card,.species-nav{min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px){#species-list{display:none}.section-heading{flex-wrap:wrap}.hero{padding-block:18px}#bird{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+#comparison-heading{scroll-margin-top:5rem}
+#reports{flex-basis:100%;font-size:14px;font-weight:bold;color:var(--ink);text-underline-offset:4px}

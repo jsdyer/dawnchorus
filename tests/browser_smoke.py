@@ -21,7 +21,7 @@ def main():
   server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temp));threading.Thread(target=server.serve_forever,daemon=True).start()
   try:
    with sync_playwright() as p:
-    browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    browser=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_BIN'));page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body=''))
     page.route('https://xeno-canto.org/**',lambda route:route.abort())
     page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/');page.wait_for_function("document.querySelector('#notice').textContent !== 'Loading the saved recording collection…'")
@@ -29,11 +29,15 @@ def main():
      chosen=page.locator('#bird option').last.get_attribute('value')
      page.select_option('#bird',chosen)
      assert page.inner_text('#selected-scientific')==chosen and 'bird=' in page.url
+     from urllib.parse import urlsplit, parse_qs
+     dest=urlsplit(page.locator('#reports').get_attribute('href'))
+     assert dest.path=='/hotspotledger/' and parse_qs(dest.query)['bird']==[chosen]
      page.reload()
      page.wait_for_function("bird => document.querySelector('#bird').value === bird",arg=chosen)
     assert page.locator('h1').inner_text().replace('\n',' ').strip()=='Dawn Chorus.'
     page.locator('#import-file').set_input_files({'name':'ci-fixture.json','mimeType':'application/json','buffer':json.dumps(fixture()).encode()})
     page.wait_for_function("document.querySelector('#import-status').textContent.includes('Opened ci-fixture.json')")
+    assert page.locator('#reports').is_hidden()
     assert page.input_value('#bird')=='Turdus migratorius'
     assert page.locator('#selected-name').inner_text()=='American Robin';assert page.locator('img').count()==0
     assert page.locator('audio').count()==2;assert page.locator('audio').first.get_attribute('preload')=='none'

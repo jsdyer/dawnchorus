@@ -30,6 +30,20 @@ function recordCard(coast,rows){
   }
   choose.addEventListener('change',()=>{stopAudio();active=rows.find(r=>r.id===choose.value);render();});render();return card;
 }
+function reportsFor(group){
+  const target=new URL('../hotspotledger/',location.href);
+  target.searchParams.set('bird',group.name);
+  // Preserve a visitor's two public hotspots for the return trip.
+  const source=new URLSearchParams(location.search);
+  const a=source.get('a'),b=source.get('b');
+  if(a!==b&&[a,b].every(key=>/^(west|east|[a-z]{2})$/.test(key))){
+    target.searchParams.set('a',a);
+    target.searchParams.set('b',b);
+  }
+  target.hash='ledger-title';
+  $('reports').href=target.href;
+  $('reports').textContent='Find '+group.common+' in Hotspot Ledger →';
+}
 function render(){
   if(!current)return;stopAudio();
   const ready=current.status==='ready';const shared=groupSpecies(current.records).length;
@@ -55,6 +69,8 @@ function render(){
   const active=$('species-list').querySelector('[aria-pressed=true]');
   if(active)$('species-list').scrollTop=active.offsetTop-$('species-list').clientHeight/2;
   const group=groups.find(g=>g.name===selected);$('recording-pair').replaceChildren();$('empty').hidden=Boolean(group);$('comparison-heading').hidden=!group;
+  $('reports').hidden=!group||local;
+  if(group&&!local)reportsFor(group);
   if(group){$('selected-name').textContent=group.common;$('selected-scientific').textContent=group.name;$('recording-pair').append(recordCard('pacific',group.pacific),recordCard('atlantic',group.atlantic));}
   else {$('empty').querySelector('h3').textContent=ready?'No recordings match these filters.':'Your listening room is ready.';$('empty-detail').textContent=ready?'Clear the search or widen the sound, month and quality filters. Turn off “Available on both coasts” to explore one coast at a time.':'The first authenticated xeno-canto collection has not completed. You can open a previously saved Dawn Chorus snapshot below, or visit xeno-canto while the collection is prepared.';}
   $('export-csv').disabled=!filtered.length;$('export-json').disabled=!ready;
@@ -65,15 +81,27 @@ function render(){
 }
 $('bird').addEventListener('change',()=>{selected=$('bird').value;render();});
 $('paired').checked=new URL(location.href).searchParams.get('both')!=='0';
-function reset(){for(const id of ['search','sound','quality','month'])$(id).value=id==='search'?'':'all';$('paired').checked=true;selected='';render();}
+function reset(){$('missing-bird').hidden=true;for(const id of ['search','sound','quality','month'])$(id).value=id==='search'?'':'all';$('paired').checked=true;selected='';render();}
 for(const id of ['search','sound','quality','month','paired'])$(id).addEventListener(id==='search'?'input':'change',render);
 $('reset').addEventListener('click',reset);
+$('search').addEventListener('input',()=>{$('missing-bird').hidden=true;});
 $('export-csv').addEventListener('click',()=>download(csv(filtered),'text/csv;charset=utf-8','dawnchorus-recordings.csv'));
 $('export-json').addEventListener('click',()=>download(JSON.stringify(current),'application/json','dawnchorus-snapshot.json'));
 $('restore').addEventListener('click',()=>{current=published;local=false;$('import-status').textContent='Published collection restored.';reset();});
 $('import-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>64_000_000)throw Error('Choose a JSON snapshot up to 64 MB.');const parsed=validateDataset(JSON.parse(await file.text()));current=parsed;local=true;$('import-status').textContent=`Opened ${file.name} in this tab.`;reset();}catch(error){$('import-status').textContent=error instanceof SyntaxError?'This file is not valid JSON. The current collection is unchanged.':error.message;}finally{event.target.value='';}});
 async function start(){
-  try{const response=await fetch('./data/current.json');if(!response.ok)throw Error('Snapshot not available');published=validateDataset(await response.json());current=published;render();}
+  try{const response=await fetch('./data/current.json');if(!response.ok)throw Error('Snapshot not available');published=validateDataset(await response.json());current=published;
+    const requested=new URLSearchParams(location.search).get('bird');
+    const match=published.records.filter(r=>r.species===requested);
+    if(match.length&&new Set(match.map(r=>r.coast)).size===1)$('paired').checked=false;
+    if(requested&&!match.length&&published.status==='ready'){
+      // An older link must never silently select a different species.
+      $('search').value=requested.slice(0,120);
+      $('missing-bird').hidden=false;
+    }
+    render();
+    if(location.hash==='#comparison-heading'&&match.length)$('comparison-heading').scrollIntoView({block:'start'});
+  }
   catch{ $('notice').textContent='The saved collection could not load. Reload the page or open a saved Dawn Chorus JSON snapshot below.';$('empty').hidden=false;$('empty-detail').textContent='A source dataset is required before recording comparisons can be shown.';$('export-csv').disabled=true;$('export-json').disabled=true;}
   try{const response=await fetch('./data/history.json');history=await response.json();if(!Array.isArray(history))return;const recent=[...history].reverse().slice(0,12);$('history').append(el('h4',`${history.length} retained snapshots`));for(const item of recent){if(!/^archive\/\d{4}-\d{2}\/[A-Za-z0-9-]+\.json\.gz$/.test(item.file))continue;const a=link(`${dateLabel(item.captured_at)} · ${item.records} recordings · archived JSON (gzip)`,'./'+item.file);a.className='history-row';$('history').append(a);}}
   catch{$('history').textContent='Snapshot history is not available.';}

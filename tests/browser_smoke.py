@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import json,shutil,tempfile,threading
+import io,json,shutil,tempfile,threading,wave
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -14,6 +14,35 @@ def fixture():
   rows.append({'id':f'XC{num}','species':'Turdus migratorius','common_name':'American Robin','coast':coast,'province':'British Columbia' if coast=='pacific' else 'Nova Scotia','location':'TEST FIXTURE <img src=x onerror=alert(1)>','recordist':'Test fixture recordist','recorded_at':'2024-05-17','recorded_time':'06:15','uploaded_at':'2024-06-01','quality':'A' if num==3 else 'B','sound_type':'call' if num==3 else 'song','length':'0:20','source_url':f'https://xeno-canto.org/{num}','licence_url':'https://creativecommons.org/licenses/by-nc-sa/4.0/','audio_url':f'https://xeno-canto.org/{num}/download','remarks':'TEST FIXTURE — not a published observation'})
  return {'schema':1,'tool':'dawnchorus','status':'ready','records':rows,'captured_at':'2026-01-01T00:00:00Z','checked_at':'2026-01-02T00:00:00Z','coverage':'CI TEST FIXTURE','sources':[],'warnings':[]}
 
+def audio_fixture():
+ # A generated 400 Hz tone, never sourced from a recording or bundled in the app.
+ buffer=io.BytesIO()
+ with wave.open(buffer,'wb') as wav:
+  wav.setparams((1,1,8000,0,'NONE','uncompressed'))
+  wav.writeframes((bytes([124])*10+bytes([132])*10)*400*12)
+ return buffer.getvalue()
+
+def check_players(page,requests):
+ assert not requests, 'Rendering metadata must not fetch audio'
+ players=page.locator('audio')
+ for index,xc in [(0,'XC3'),(1,'XC2')]:
+  player=players.nth(index)
+  player.evaluate("a => {a.muted=true; return a.play()}")
+  page.wait_for_function("i => document.querySelectorAll('audio')[i].currentTime > 0.1",arg=index,timeout=5000)
+  assert 'Listening to '+xc in page.locator('.clip-status').nth(index).inner_text()
+  assert players.nth(1-index).evaluate('a => a.paused')
+  if index==0:
+   assert set(requests)=={'https://xeno-canto.org/3/download'}
+ assert 'Paused · XC3' in page.locator('.clip-status').first.inner_text()
+ page.get_by_label('Choose pacific recording').select_option('XC1')
+ assert players.last.evaluate('a => a.paused')
+ assert players.first.get_attribute('src')=='https://xeno-canto.org/1/download'
+ # The third request is deliberately blocked. Check a genuine media error.
+ players.first.evaluate("a => {a.muted=true; return a.play().catch(()=>{})}")
+ page.wait_for_function("document.querySelector('audio').error && document.querySelector('.clip-status').textContent.includes('did not load')",timeout=5000)
+ assert page.get_by_role('link',name='Listen on xeno-canto · XC1').get_attribute('href')=='https://xeno-canto.org/1'
+ assert set(requests)=={f'https://xeno-canto.org/{n}/download' for n in (1,2,3)}
+
 def main():
  shots=ROOT/'browser-checks';shots.mkdir(exist_ok=True)
  with tempfile.TemporaryDirectory() as temp:
@@ -23,7 +52,15 @@ def main():
    with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_BIN'));page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(status=200,body=''))
-    page.route('https://xeno-canto.org/**',lambda route:route.abort())
+    media_requests=[]
+    tone=audio_fixture()
+    def serve_media(route):
+     media_requests.append(route.request.url)
+     if route.request.url in ('https://xeno-canto.org/3/download','https://xeno-canto.org/2/download'):
+      route.fulfill(status=200,content_type='audio/wav',body=tone)
+     else:
+      route.abort()
+    page.route('https://xeno-canto.org/**',serve_media)
     page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/');page.wait_for_function("document.querySelector('#notice').textContent !== 'Loading the saved recording collection…'")
     if page.locator('#bird option').count()>1:
      chosen=page.locator('#bird option').last.get_attribute('value')
@@ -42,10 +79,7 @@ def main():
     assert page.locator('#selected-name').inner_text()=='American Robin';assert page.locator('img').count()==0
     assert page.locator('audio').count()==2;assert page.locator('audio').first.get_attribute('preload')=='none'
     assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/3/download'
-    page.locator('audio').first.dispatch_event('error')
-    assert 'did not load' in page.locator('.clip-status').first.inner_text()
-    assert page.get_by_role('link',name='Listen on xeno-canto · XC3').get_attribute('href')=='https://xeno-canto.org/3'
-    page.get_by_label('Choose pacific recording').select_option('XC1');assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/1/download'
+    check_players(page,media_requests)
     page.locator('#sound').select_option('call');assert page.locator('#empty').is_visible();page.locator('#paired').uncheck();assert page.locator('.recording-card').count()==2;assert 'No matching recording' in page.locator('.recording-card.atlantic').inner_text()
     page.locator('#reset').click();page.locator('#quality').select_option('a');assert page.locator('#empty').is_visible();page.locator('#reset').click();page.locator('#search').fill('not-a-bird');assert page.locator('#empty').is_visible();page.locator('#reset').click()
     with page.expect_download() as event:page.locator('#export-csv').click()
@@ -57,6 +91,6 @@ def main():
     assert 'Choose a Dawn Chorus' in page.locator('#import-status').inner_text();assert page.locator('#selected-name').inner_text()=='American Robin'
     page.screenshot(path=str(shots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.locator('#month').select_option('06');assert page.locator('#empty').is_visible();page.locator('#reset').click();page.screenshot(path=str(shots/'mobile.png'),full_page=True)
     page.locator('#restore').click();assert page.locator('#restore').is_hidden();assert not errors,errors;browser.close()
-   print('Browser checks passed: local import, pair selection, safe source text, filtering, export, reset and mobile layout')
+   print('Browser checks passed: local import, synthetic audio playback, source failure, pair selection, safe source text, filtering, export, reset and mobile layout')
   finally:server.shutdown()
 if __name__=='__main__':main()

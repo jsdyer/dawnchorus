@@ -27,20 +27,33 @@ def check_players(page,requests):
  players=page.locator('audio')
  for index,xc in [(0,'XC3'),(1,'XC2')]:
   player=players.nth(index)
-  player.evaluate("a => {a.muted=true; return a.play()}")
+  player.evaluate("a => {a.muted=true}")
+  if index==0:player.evaluate("a => a.play()")
+  else:page.locator('#play-atlantic').click()
   page.wait_for_function("i => document.querySelectorAll('audio')[i].currentTime > 0.1",arg=index,timeout=5000)
   assert 'Listening to '+xc in page.locator('.clip-status').nth(index).inner_text()
   assert players.nth(1-index).evaluate('a => a.paused')
   if index==0:
    assert set(requests)=={'https://xeno-canto.org/3/download'}
  assert 'Paused · XC3' in page.locator('.clip-status').first.inner_text()
+ assert page.locator('#play-pacific').get_attribute('aria-label').startswith('Play Pacific')
+ shortcut=page.locator('#play-atlantic')
+ assert shortcut.get_attribute('aria-label').startswith('Pause Atlantic')
+ shortcut.click()
+ page.wait_for_function("document.querySelector('#play-atlantic').ariaLabel.startsWith('Play ')")
+ assert players.last.evaluate('a => a.paused')
+ shortcut.click()
+ page.wait_for_function("!document.querySelectorAll('audio')[1].paused")
  page.get_by_label('Choose pacific recording').select_option('XC1')
  assert players.last.evaluate('a => a.paused')
  assert players.first.get_attribute('src')=='https://xeno-canto.org/1/download'
+ assert 'XC1' in page.locator('#play-pacific').inner_text()
  # The third request is deliberately blocked. Check a genuine media error.
  players.first.evaluate("a => {a.muted=true; return a.play().catch(()=>{})}")
  page.wait_for_function("document.querySelector('audio').error && document.querySelector('.clip-status').textContent.includes('did not load')",timeout=5000)
  assert page.get_by_role('link',name='Listen on xeno-canto · XC1').get_attribute('href')=='https://xeno-canto.org/1'
+ assert page.locator('#play-pacific').is_disabled()
+ assert page.locator('#player-info a').get_attribute('href')=='https://xeno-canto.org/1'
  assert set(requests)=={f'https://xeno-canto.org/{n}/download' for n in (1,2,3)}
 
 def main():
@@ -71,6 +84,10 @@ def main():
      assert dest.path=='/hotspotledger/' and parse_qs(dest.query)['bird']==[chosen]
      page.reload()
      page.wait_for_function("bird => document.querySelector('#bird').value === bird",arg=chosen)
+     page.locator('#next-bird').click()
+     assert page.input_value('#bird')==page.locator('#bird option').first.get_attribute('value')
+     page.locator('#previous-bird').click()
+     assert page.input_value('#bird')==chosen
     assert page.locator('h1').inner_text().replace('\n',' ').strip()=='Dawn Chorus.'
     page.locator('#import-file').set_input_files({'name':'ci-fixture.json','mimeType':'application/json','buffer':json.dumps(fixture()).encode()})
     page.wait_for_function("document.querySelector('#import-status').textContent.includes('Opened ci-fixture.json')")
@@ -79,8 +96,12 @@ def main():
     assert page.locator('#selected-name').inner_text()=='American Robin';assert page.locator('img').count()==0
     assert page.locator('audio').count()==2;assert page.locator('audio').first.get_attribute('preload')=='none'
     assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/3/download'
+    assert page.locator('#previous-bird').is_disabled() and page.locator('#next-bird').is_disabled()
+    assert page.locator('#bird-count').inner_text()=='2 Pacific · 1 Atlantic'
     check_players(page,media_requests)
-    page.locator('#sound').select_option('call');assert page.locator('#empty').is_visible();page.locator('#paired').uncheck();assert page.locator('.recording-card').count()==2;assert 'No matching recording' in page.locator('.recording-card.atlantic').inner_text()
+    page.locator('#sound').select_option('call');assert page.locator('#empty').is_visible();assert page.locator('#duet').is_hidden()
+    page.locator('#paired').uncheck();assert page.locator('#play-atlantic').is_disabled();assert page.locator('#play-pacific').is_enabled()
+    assert page.locator('.recording-card').count()==2;assert 'No matching recording' in page.locator('.recording-card.atlantic').inner_text()
     page.locator('#reset').click();page.locator('#quality').select_option('a');assert page.locator('#empty').is_visible();page.locator('#reset').click();page.locator('#search').fill('not-a-bird');assert page.locator('#empty').is_visible();page.locator('#reset').click()
     with page.expect_download() as event:page.locator('#export-csv').click()
     assert event.value.suggested_filename=='dawnchorus-recordings.csv'
@@ -91,6 +112,6 @@ def main():
     assert 'Choose a Dawn Chorus' in page.locator('#import-status').inner_text();assert page.locator('#selected-name').inner_text()=='American Robin'
     page.screenshot(path=str(shots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth <= innerWidth');page.locator('#month').select_option('06');assert page.locator('#empty').is_visible();page.locator('#reset').click();page.screenshot(path=str(shots/'mobile.png'),full_page=True)
     page.locator('#restore').click();assert page.locator('#restore').is_hidden();assert not errors,errors;browser.close()
-   print('Browser checks passed: local import, synthetic audio playback, source failure, pair selection, safe source text, filtering, export, reset and mobile layout')
+   print('Browser checks passed: local import, bird navigation, native and shortcut audio playback with synthetic media, source failure, pair selection, safe source text, filtering, export, reset and mobile layout')
   finally:server.shutdown()
 if __name__=='__main__':main()

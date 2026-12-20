@@ -2,6 +2,8 @@
 
 A quiet listening room for comparing the **same bird species** in Pacific and Atlantic Canada. Built as a static CoolCode tool at [coolcode.ca/dawnchorus/](https://coolcode.ca/dawnchorus/).
 
+The arrows next to the bird picker step through the filtered species and wrap at each end. The Pacific and Atlantic buttons use the same players as the recording cards below. Switching coasts pauses the other player. Selecting another bird or recording leaves both paused until you press play again. Each button shows the XC number for its current recording. When a clip cannot play here, follow its source link or choose another clip.
+
 <!-- coolcode:guide -->
 Try the Common Loon, a Song Sparrow or a woodpecker. Pick a bird, play one recording on each coast, then change the recording or month. Clear the two-coast filter to hear birds with matches on just one side.
 Choose Find in Hotspot Ledger to check recent reports of the selected species. The reports and recordings can be from different places and dates.

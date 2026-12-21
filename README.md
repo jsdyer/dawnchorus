@@ -7,9 +7,25 @@ The arrows next to the bird picker step through the filtered species and wrap at
 <!-- coolcode:guide -->
 Try the Common Loon, a Song Sparrow or a woodpecker. Pick a bird, play one recording on each coast, then change the recording or month. Clear the two-coast filter to hear birds with matches on just one side.
 Choose Find in Hotspot Ledger to check recent reports of the selected species. The reports and recordings can be from different places and dates.
+
+Open Birds over time to compare the Common Loon in British Columbia and Nova Scotia. Change the period and see whether the interval includes zero. You can also open a BirdNET CSV locally and correct a species before choosing Show recordings.
 <!-- /coolcode:guide -->
 
 A [Common Loon comparison](https://coolcode.ca/dawnchorus/?bird=Gavia+immer&both=0#comparison-heading) opens directly at the players. The link uses the published scientific name and optionally carries the two public hotspot keys `a` and `b` back to Hotspot Ledger. Local imports disable the link. Each build publishes a lightweight `data/species.json` index of scientific names with an audio URL and the source check time. Audio stays at xeno-canto and the original per-recording credits and terms apply.
+
+## Birds over time
+
+The independent [survey extract](data/survey-2024.json) contains 1,116 regional and national estimates for the 30 roster species. It covers Canada, ten provinces, Yukon and the Northwest Territories. A missing estimate supplies no evidence of absence. The survey has no Nunavut series here. Recordings are individual examples and recent eBird reports in Hotspot Ledger are checklist observations. Neither measures a long-term population change.
+
+Each dot is the published annualized percent change in relative abundance over the selected dates. Bars show the 2.5th and 97.5th percentiles, the 95% Bayesian credible interval. If zero is included the direction is marked uncertain. ECCC's reliability label and contributing route count accompany each estimate. The three-generation period depends on the species. Comparing two estimates side by side is not a statistical test of a regional difference.
+
+[BirdNET Analyzer CSV](https://birdnet-team.github.io/BirdNET-Analyzer/v3.0.0/usage/gui.html) import uses only Scientific name and Confidence. Names match the scientific roster after case and whitespace normalization. Unknown names and partial names require manual review. Detections are grouped by scientific name with the full range of scores from 0 to 1. A correction applies to that name only. These model scores are independent of survey uncertainty. Import supports comma, semicolon or tab separators, up to 5 MB, 50,000 rows, 128 columns and 1,000 names. Invalid rows are counted separately. The file, paths, coordinates and scores stay in the tab. Clear detections to discard the review. **Show recordings** clears the listening filters and places the selected public scientific name in the address for a published collection. No clip plays automatically.
+
+### Survey source and refresh
+
+Smith, A.C., Hudson, M-A., English, W.B., and Francis, C.M. (2026). [North American Breeding Bird Survey – Canadian Trends Website](https://wildlife-species.canada.ca/breeding-bird-survey-results), version 2024. Environment and Climate Change Canada, Gatineau, Quebec. We thank the skilled Canadian volunteer observers and the provincial and territorial coordinators. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). [Source dataset and documentation](https://doi.org/10.18164/2422905c-2d82-4035-8217-252f62823a6e), retrieved 2026-12-21.
+
+Run `python3 scripts/survey.py` to regenerate the fixed 2024 extract from ECCC or use `--csv /path/to/All_Toutes_Tendance_BBS_Trends_2024.csv --retrieved YYYY-MM-DD` for a saved original. The script stores the source URL and SHA-256, filters explicitly to Canadian geography and crosswalks exact ECCC English names to the scientific roster. It normalizes apostrophes and explicitly selects all forms of Northern Flicker, Yellow-rumped Warbler and Dark-eyed Junco. Ambiguous codes, duplicate estimates, missing national matches or invalid intervals halt the import. When adding a bird verify its taxonomy and ECCC species code and regenerate the extract. For a new edition, check the source schema, dates, citation and region coverage, then update the script, versioned references, text and tests. Survey data are independent of weekly xeno-canto collection.
 
 ## Coverage and interpretation
 

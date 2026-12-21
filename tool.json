@@ -1,7 +1,7 @@
 {
   "id": "dawnchorus",
   "title": "Dawn Chorus",
-  "description": "Listen to Canadian bird songs and calls. Choose the same species in British Columbia and Atlantic Canada, then compare recordings by month and sound.",
+  "description": "Compare Canadian bird songs across two coasts and explore population trends by region. Choose a species or open a BirdNET CSV locally.",
   "category": "places",
   "tags": [
     "birds",
@@ -9,6 +9,8 @@
     "Canada",
     "comparison",
     "birdsong",
+    "BirdNET",
+    "Breeding Bird Survey",
     "Common Loon",
     "woodpeckers",
     "chickadees",
@@ -21,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly xeno-canto searches cover 30 bird species in British Columbia and Atlantic Canada. Each recording credits its recordist and licence.",
-    "cadence": "Weekly"
+    "detail": "Compare xeno-canto recordings and Canadian Breeding Bird Survey estimates for 30 species. Each clip credits its recordist and licence.",
+    "cadence": "Weekly recordings. Fixed 2024 survey edition."
   }
 }

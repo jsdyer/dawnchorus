@@ -1,3 +1,4 @@
+import {setupSurvey} from './survey.mjs';
 import {validateDataset,filterRecords,groupSpecies,licenceName,dateLabel,csv} from './model.mjs?v=flock';
 const $=id=>document.getElementById(id);
 let published=null,current=null,selected=new URL(location.href).searchParams.get('bird')||'Gavia immer',filtered=[],local=false,history=[];
@@ -95,6 +96,13 @@ function reportsFor(group){
   $('reports').href=target.href;
   $('reports').textContent='Find '+group.common+' in Hotspot Ledger →';
 }
+const syncSurvey=setupSurvey(name=>{
+  if(!current?.records.some(r=>r.species===name))return false;
+  reset(name, false);
+  $('bird').focus();
+  $('workspace').scrollIntoView();
+  return true;
+});
 function render(){
   if(!current)return;stopAudio();
   const ready=current.status==='ready';const shared=groupSpecies(current.records).length;
@@ -117,6 +125,7 @@ function render(){
     button.replaceChildren();
   }
   $('bird').value=selected;
+  syncSurvey(selected);
   if(!local){
     const url=new URL(location.href);
     if(selected)url.searchParams.set('bird',selected);else url.searchParams.delete('bird');
@@ -152,9 +161,9 @@ function stepBird(change) {
 $('next-bird').onclick=()=>stepBird(1);
 $('previous-bird').onclick=()=>stepBird(-1);
 $('paired').checked=new URL(location.href).searchParams.get('both')!=='0';
-function reset(){$('missing-bird').hidden=true;for(const id of ['search','sound','quality','month'])$(id).value=id==='search'?'':'all';$('paired').checked=true;selected='';render();}
+function reset(name='',paired=true){$('missing-bird').hidden=true;for(const id of ['search','sound','quality','month'])$(id).value=id==='search'?'':'all';$('paired').checked=paired;selected=name;render();}
 for(const id of ['search','sound','quality','month','paired'])$(id).addEventListener(id==='search'?'input':'change',render);
-$('reset').addEventListener('click',reset);
+$('reset').addEventListener('click',()=>reset());
 $('search').addEventListener('input',()=>{$('missing-bird').hidden=true;});
 $('export-csv').addEventListener('click',()=>download(csv(filtered),'text/csv;charset=utf-8','dawnchorus-recordings.csv'));
 $('export-json').addEventListener('click',()=>download(JSON.stringify(current),'application/json','dawnchorus-snapshot.json'));

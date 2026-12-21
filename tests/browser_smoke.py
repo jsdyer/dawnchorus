@@ -98,6 +98,37 @@ def main():
     assert page.locator('audio').first.get_attribute('src')=='https://xeno-canto.org/3/download'
     assert page.locator('#previous-bird').is_disabled() and page.locator('#next-bird').is_disabled()
     assert page.locator('#bird-count').inner_text()=='2 Pacific · 1 Atlantic'
+    page.wait_for_selector('#survey-ready')
+    page.select_option('#survey-bird','Gavia immer')
+    assert 'Direction uncertain' in page.inner_text('#east-trend')
+    assert '2014–2024' in page.inner_text('#west-trend')
+    page.select_option('#survey-period','Long-term')
+    assert '1970–2024' in page.inner_text('#west-trend')
+    page.select_option('#survey-period','Short-term')
+    original=page.url
+    detections=b'Scientific name,Confidence,File\nGavia sp.,0.66,secret.wav\nZonotrichia leucophrys,0.77,secret.wav\n<img src=x>,0.25,secret.wav'
+    page.locator('#birdnet').set_input_files({'name':'private.csv','mimeType':'text/csv','buffer':detections})
+    page.wait_for_selector('#detection')
+    assert 'Unmatched' in page.inner_text('#detection-status') and '0.66' in page.inner_text('#detection-status')
+    assert 'secret' not in page.inner_text('#trends')
+    assert page.locator('.survey-cards').is_hidden() and page.locator('#survey-listen').is_disabled()
+    page.select_option('#survey-bird','Turdus migratorius')
+    page.select_option('#detection',index=1)
+    assert 'No regional estimate' in page.inner_text('#east-trend')
+    assert not page.locator('#east-trend .trend-dot').count()
+    page.select_option('#detection',index=2)
+    assert page.locator('img').count()==0
+    page.select_option('#detection',index=0)
+    assert page.input_value('#survey-bird')=='Turdus migratorius'
+    assert page.url==original and not media_requests
+    page.locator('#survey-listen').click()
+    assert page.input_value('#bird')=='Turdus migratorius' and not media_requests
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('#birdnet-clear').click()
+    assert page.locator('#detections').is_hidden()
+    page.set_viewport_size({'width':1280,'height':1000})
+    page.locator('#paired').check()
     check_players(page,media_requests)
     page.locator('#sound').select_option('call');assert page.locator('#empty').is_visible();assert page.locator('#duet').is_hidden()
     page.locator('#paired').uncheck();assert page.locator('#play-atlantic').is_disabled();assert page.locator('#play-pacific').is_enabled()

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#193d36"><title>Dawn Chorus · Compare Canadian bird songs and calls · CoolCode</title><link rel="stylesheet" href="./style.css?v=reports"><link rel="stylesheet" href="./shore.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#193d36"><title>Dawn Chorus · Canadian bird songs and population trends · CoolCode</title><link rel="stylesheet" href="./style.css?v=reports"><link rel="stylesheet" href="./shore.css"><link rel="stylesheet" href="./survey.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/dawnchorus/">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#workspace">Skip to recordings</a>
@@ -31,7 +31,7 @@
       <button id="play-pacific" type="button"></button>
       <button id="play-atlantic" type="button"></button>
     </div>
-    <p class="ear-note">Press play to stream from xeno-canto. Please listen away from wild birds.</p>
+    <p class="ear-note">Press play to stream from xeno-canto. Please listen away from wild birds. <a href="#trends">Compare population trends or open a BirdNET CSV ↓</a></p>
   </div>
   <p id="player-info" aria-live="polite" hidden></p>
   <div class="section-heading">
@@ -42,8 +42,51 @@
 <p id="missing-bird" class="notice" hidden>The linked species is missing from this collection. Reset the filters to choose a different bird.</p>
 <div class="filters"><label class="search">Search the collection<input id="search" type="search" placeholder="Species, place, recordist or XC number"></label><label>Sound<select id="sound"><option value="all">All sounds</option><option value="song">Song</option><option value="call">Call</option></select></label><label>Recording quality<select id="quality"><option value="all">All ratings</option><option value="ab">A & B</option><option value="a">A only</option></select></label><label>Recorded month<select id="month"><option value="all">Any month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label></div>
 <div class="browse-layout"><aside class="species-nav"><label class="toggle"><input type="checkbox" id="paired" checked> Available on both coasts</label><p id="results-count" aria-live="polite"></p><div id="species-list"></div></aside><div class="comparison"><div id="comparison-heading"><h3 id="selected-name">A coast-to-coast conversation</h3><p id="selected-scientific">Select a species to compare its original recordings.</p><a id="reports" hidden></a></div><div id="recording-pair" class="recording-pair"></div><div id="empty" class="empty" hidden><span class="empty-mark">♪</span><h3>No recordings to compare yet.</h3><p id="empty-detail"></p><a href="https://xeno-canto.org/explore" target="_blank" rel="noopener noreferrer">Explore xeno-canto ↗</a></div><p class="listening-note">Hotspot Ledger shows recent eBird reports. The recordings have their own dates, locations and licences. Listen gently. Different individuals, seasons and recording conditions can change what you hear. These examples do not establish regional dialects. Please avoid playing bird calls near wild birds.</p></div></div></section>
+<section id="trends" aria-labelledby="trends-title">
+  <div class="survey-intro">
+    <div>
+      <p class="eyebrow">BREEDING BIRD SURVEY / CANADA</p>
+      <h2 id="trends-title">Birds over time</h2>
+      <p>Are breeding bird populations changing? Compare the estimated yearly change in abundance across two regions.</p>
+    </div>
+    <div class="survey-import">
+      <label class="file-button">Open BirdNET CSV<input type="file" id="birdnet" accept=".csv,.tsv,text/csv" disabled></label>
+      <button class="quiet" id="birdnet-clear" hidden>Clear detections</button>
+      <p>Optional. Detections stay in this tab. No audio, file names or locations are uploaded.</p>
+    </div>
+  </div>
+  <p role="status" id="survey-status">Opening the survey…</p>
+  <div id="survey-ready" hidden>
+    <div id="detections" hidden>
+      <label>Review a detection<select id="detection"></select></label>
+      <p id="detection-status" role="status"></p>
+    </div>
+    <div class="survey-select">
+      <label id="survey-picker"><span>Choose a species</span><select id="survey-bird"></select></label>
+      <label>Survey period<select id="survey-period">
+        <option>Short-term</option><option>Long-term</option><option>Three-generation</option>
+      </select></label>
+      <button id="survey-listen">Show recordings ↑</button>
+    </div>
+    <p id="survey-note" role="status"></p>
+    <div class="survey-cards">
+      <div><label>Region A<select id="survey-west"></select></label><div id="west-trend"></div></div>
+      <div><label>Region B<select id="survey-east"></select></label><div id="east-trend"></div></div>
+    </div>
+    <p class="survey-key">Each dot marks an estimate. The bar spans its 95% credible interval. When the interval includes zero, the direction is uncertain. Both panels share the same scale.</p>
+  </div>
+  <details>
+    <summary>How to read the survey and check a detection</summary>
+    <p>Each rate is a geometric average per year over the dates shown. Routes count survey routes contributing to the estimate. Reliability is ECCC’s overall rating. Three generations cover a different number of years for each species. Rates for different regions are separate estimates. These comparisons do not test whether the regions differ.</p>
+    <p>The survey measures change in relative abundance. An individual recording, recent eBird checklist or model detection cannot establish a population trend. A region with no estimate might still have birds. The Atlantic player includes other provinces besides Nova Scotia.</p>
+    <p>Open a <a href="https://birdnet-team.github.io/BirdNET-Analyzer/v3.0.0/usage/gui.html">BirdNET Analyzer CSV</a> with Scientific name and Confidence columns, up to 5 MB and 50,000 rows. Only exact scientific names in our 30-species list match automatically. Confidence shows BirdNET’s scores for the selected name, independent of survey reliability. Check the identification and use the species menu to correct it locally.</p>
+    <p>Showing recordings clears audio filters and puts the selected public species in the page address for the published collection. Press play to stream a clip. Use the separate Hotspot Ledger link by the players to check recent reports.</p>
+    <p id="survey-edition"></p>
+    <p>Smith, A.C., Hudson, M-A., English, W.B., and Francis, C.M. (2026). <a href="https://wildlife-species.canada.ca/breeding-bird-survey-results">North American Breeding Bird Survey – Canadian Trends Website</a>, version 2024. Environment and Climate Change Canada, Gatineau, Quebec. We thank the volunteer observers and provincial and territorial coordinators who make this work possible. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. <a href="https://doi.org/10.18164/2422905c-2d82-4035-8217-252f62823a6e">Source data</a> · <a href="./data/survey-2024.json">Local extract</a></p>
+  </details>
+</section>
 <section class="data-strip" aria-label="Collection overview"><div><span class="metric" id="species-count">—</span><span>shared species</span></div><div><span class="metric" id="recording-count">—</span><span>source recordings</span></div><div><span class="metric" id="snapshot-date">Awaiting collection</span><span id="checked-date">Weekly source checks</span></div><div><span class="status-dot"></span><span id="dataset-label">xeno-canto collection</span></div></section>
 <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small></p>
 <section class="collection-tools"><div><p class="eyebrow">YOUR FIELD DESK</p><h2>Keep a listening list.</h2><p>Export metadata for the species shown or open a saved Dawn Chorus JSON snapshot. Local files stay in this tab.</p></div><div class="tool-actions"><button id="export-csv">Export filtered CSV ↓</button><button id="export-json" class="quiet">Save collection JSON ↓</button><label class="file-button">Open snapshot JSON<input id="import-file" type="file" accept="application/json,.json"></label><button id="restore" class="quiet" hidden>Return to published collection</button><p id="import-status" role="status"></p></div></section>
 <section id="about" class="about"><div><p class="eyebrow">READ THE LABEL</p><h2>Every voice has<br>a source.</h2><p>Recordings belong to their recordists and carry individual Creative Commons licences. Credit the recordist, XC catalogue number, source and licence when reusing audio. Original recordings are streamed unchanged; Dawn Chorus does not create remixes.</p><p><a href="https://xeno-canto.org/about/terms" target="_blank" rel="noopener noreferrer">xeno-canto terms ↗</a> · <a href="https://xeno-canto.org/explore/api" target="_blank" rel="noopener noreferrer">API v3 documentation ↗</a></p></div><div><h3>Scope & collection</h3><p id="coverage">Selected birds, with locality names matching British Columbia or the Atlantic provinces: Nova Scotia, New Brunswick, Prince Edward Island and Newfoundland.</p><p>The collector requests the first 100 results for each species and province combination. The sample depends on how recordists describe each location. A recording date tells you when the sound was captured. Source quality is xeno-canto’s A–E rating, with A highest.</p><details><summary>See query coverage and snapshot history</summary><div id="coverage-detail"></div><div id="history"></div></details><h3>Privacy & connection</h3><p>Filters and imports run in this browser. Playing audio contacts xeno-canto; opening a source or licence link contacts that provider. The page never asks for an API key. A CoolCode counter records aggregate page opens without your filters or files.</p><p id="build-date"></p></div></section></main>
-<footer><a href="https://coolcode.ca/">CoolCode</a><span>Made for curious ears.</span><a href="{{SOURCE_URL}}">Source code ↗</a>{{ISSUE_LINK}}</footer><script type="module" src="./app.mjs?v=shore"></script></body></html>
+<footer><a href="https://coolcode.ca/">CoolCode</a><span>Made for curious ears.</span><a href="{{SOURCE_URL}}">Source code ↗</a>{{ISSUE_LINK}}</footer><script type="module" src="./app.mjs?v=survey"></script></body></html>

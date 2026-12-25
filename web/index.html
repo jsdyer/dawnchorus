@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#193d36"><title>Dawn Chorus · Canadian bird songs and population trends · CoolCode</title><link rel="stylesheet" href="./style.css?v=reports"><link rel="stylesheet" href="./shore.css"><link rel="stylesheet" href="./survey.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#193d36"><title>Dawn Chorus · Canadian bird songs and population trends · CoolCode</title><link rel="stylesheet" href="./style.css?v=reports"><link rel="stylesheet" href="./shore.css"><link rel="stylesheet" href="./survey.css"><link rel="stylesheet" href="./opposites.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/dawnchorus/">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#workspace">Skip to recordings</a>
@@ -11,6 +11,7 @@
     <h1>Dawn <em>Chorus.</em></h1>
     <p class="intro">Compare recordings of the same species in Pacific and Atlantic Canada.</p>
     <a class="jump" href="#workspace">Choose a bird ↓</a>
+    <a id="turn-invite" href="#opposites" hidden>Chickadees up in Nova Scotia, down in B.C. Which bird did the reverse? ↓</a>
   </div>
   <div class="lake" aria-hidden="true"></div>
 </section>
@@ -42,6 +43,41 @@
 <p id="missing-bird" class="notice" hidden>The linked species is missing from this collection. Reset the filters to choose a different bird.</p>
 <div class="filters"><label class="search">Search the collection<input id="search" type="search" placeholder="Species, place, recordist or XC number"></label><label>Sound<select id="sound"><option value="all">All sounds</option><option value="song">Song</option><option value="call">Call</option></select></label><label>Recording quality<select id="quality"><option value="all">All ratings</option><option value="ab">A & B</option><option value="a">A only</option></select></label><label>Recorded month<select id="month"><option value="all">Any month</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label></div>
 <div class="browse-layout"><aside class="species-nav"><label class="toggle"><input type="checkbox" id="paired" checked> Available on both coasts</label><p id="results-count" aria-live="polite"></p><div id="species-list"></div></aside><div class="comparison"><div id="comparison-heading"><h3 id="selected-name">A coast-to-coast conversation</h3><p id="selected-scientific">Select a species to compare its original recordings.</p><a id="reports" hidden></a></div><div id="recording-pair" class="recording-pair"></div><div id="empty" class="empty" hidden><span class="empty-mark">♪</span><h3>No recordings to compare yet.</h3><p id="empty-detail"></p><a href="https://xeno-canto.org/explore" target="_blank" rel="noopener noreferrer">Explore xeno-canto ↗</a></div><p class="listening-note">Hotspot Ledger shows recent eBird reports. The recordings have their own dates, locations and licences. Listen gently. Different individuals, seasons and recording conditions can change what you hear. These examples do not establish regional dialects. Please avoid playing bird calls near wild birds.</p></div></div></section>
+<section id="opposites" hidden aria-labelledby="turn-title">
+  <div class="turn-head">
+    <p>Breeding Bird Survey · Canada</p>
+    <h2 id="turn-title">Which bird gained ground?</h2>
+    <p id="turn-dates"></p>
+  </div>
+  <div class="turn-box">
+    <div class="turn-switch">
+      <button type="button" id="turn-long"></button>
+      <button type="button" id="turn-short"></button>
+      <a id="turn-share">Link to this comparison</a>
+    </div>
+    <p id="turn-warning" role="status" hidden>That comparison is unavailable. Showing a saved example instead.</p>
+    <table class="turn-grid">
+      <thead><tr><th scope="col">Annual trend</th><th id="turn-west" scope="col"></th><th id="turn-east" scope="col"></th></tr></thead>
+      <tbody id="turn-birds"></tbody>
+    </table>
+    <p id="turn-answer" aria-live="polite"></p>
+    <div class="turn-nav">
+      <label>Compare another pair<select id="turn-select"></select></label>
+      <button type="button" id="turn-next">Next pair →</button>
+    </div>
+    <p id="turn-note" role="status" hidden></p>
+    <details>
+      <summary>Check the four estimates and their uncertainty</summary>
+      <p>These are average annual changes in relative abundance along survey routes. They tell us how common a species became over a period. They don’t count individual birds or show where birds flew. A decline can include years of growth.</p>
+      <p>Up and down mean that the entire 95% credible interval is above or below zero. If it includes zero, the direction is uncertain. These are separate estimates. This comparison doesn’t test whether two regions differ statistically.</p>
+      <p id="turn-rules"></p>
+      <ul id="turn-proof"></ul>
+      <p id="turn-fields"></p>
+      <p><a id="turn-source">ECCC trend table (CSV)</a> · <a href="https://doi.org/10.18164/2422905c-2d82-4035-8217-252f62823a6e">Survey methods and data</a> · <a href="#trends">Compare any two regions</a></p>
+      <p>Recordings come from a separate collection. The two listening regions cover more than the places in this table. Playback starts only when you press play.</p>
+    </details>
+  </div>
+</section>
 <section id="trends" aria-labelledby="trends-title">
   <div class="survey-intro">
     <div>

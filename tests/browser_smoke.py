@@ -75,6 +75,26 @@ def main():
       route.abort()
     page.route('https://xeno-canto.org/**',serve_media)
     page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/');page.wait_for_function("document.querySelector('#notice').textContent !== 'Loading the saved recording collection…'")
+    base=page.url
+    for w in (320,1100):
+     page.set_viewport_size({'width':w,'height':870})
+     page.goto(base+'?turn=BC.NS.BCCH.WTSP&period=long#opposites')
+     page.locator('#turn-answer').wait_for()
+     assert 'reverse' in page.inner_text('#turn-answer')
+     assert page.locator('#turn-birds b').all_text_contents()==['−1.04%','+2.46%','+2.48%','−2.43%']
+     page.locator('#turn-short').click()
+     assert '3 of 4' in page.inner_text('#turn-answer')
+     page.reload()
+     page.locator('#turn-answer').wait_for()
+     assert '3 of 4' in page.inner_text('#turn-answer')
+     page.locator('#opposites summary').click()
+     assert page.locator('#turn-proof li').count()==4 and '130 routes' in page.inner_text('#turn-proof')
+     page.locator('#turn-next').click()
+     assert 'BC.NS.BCCH.WTSP' not in page.url
+     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.set_viewport_size({'width':1280,'height':1000})
+    page.goto(base)
+    page.wait_for_function("document.querySelector('#notice').textContent !== 'Loading the saved recording collection…'")
     if page.locator('#bird option').count()>1:
      chosen=page.locator('#bird option').last.get_attribute('value')
      page.select_option('#bird',chosen)

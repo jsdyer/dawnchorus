@@ -1,3 +1,4 @@
+import {mountOpposites} from './opposites.mjs';
 import {names} from './species.mjs';
 import {birdnet,interpretation} from './survey-model.mjs';
 
@@ -124,6 +125,7 @@ export function setupSurvey(listen) {
     $('survey-edition').textContent = 'Survey version '+data.edition+' · Retrieved '+data.retrieved+'. Published independently of the weekly recording collection.';
     clear();
     $('survey-ready').hidden = $('birdnet').disabled = false;
+    mountOpposites(data,listen);
   }).catch(()=>{status.textContent = 'The survey could not load. Reload to retry. The listening controls above work independently.'});
   return name=>{
     if (audio===name || !Object.hasOwn(names,name)) return;

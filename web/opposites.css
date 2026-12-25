@@ -1,0 +1,64 @@
+#turn-invite{display:block;color:var(--ink);max-width:44ch;font-size:.96rem;font-weight:650;line-height:1.4;margin-top:.7rem}
+#turn-invite[hidden],#opposites[hidden]{display:none}
+#opposites{margin:0 var(--inset) 1.75rem;background:#fffcf4;border-radius:.65rem;border:1px solid #bccabc;overflow:hidden;line-height:1.38;scroll-margin-top:.7rem}
+#opposites p{margin:0;max-width:none}
+.turn-head{padding:1.35rem 1.6rem;background:#183c35;color:#f9f2d5}
+.turn-head p:first-child{text-transform:uppercase;font-weight:700;letter-spacing:.09em;color:#edbe7c;font-size:.79rem}
+#turn-title{color:inherit;font:normal clamp(1.9rem,3.2vw,2.75rem)/1.08 Georgia,serif;letter-spacing:-.02em;margin:.34rem 0 .4rem}
+.turn-box{padding:1rem 1.5rem 0}
+.turn-switch,.turn-nav{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+#opposites button{font-size:.97rem;min-height:42px;padding:.45rem .95rem;border-radius:.33rem;background:#fffdf6;color:#183c35;border:1px solid #aec4b9;font-weight:680;cursor:pointer}
+#opposites button:hover{text-decoration:underline}
+#opposites button[aria-pressed=true],#opposites #turn-next{color:white;background:#1b5045}
+#turn-share{margin-left:auto;font-weight:650;font-size:.93rem}
+.turn-grid{table-layout:fixed;border-spacing:.35rem;width:100%;margin:.75rem 0}
+.turn-grid thead{font-size:1rem}
+.turn-grid th{overflow-wrap:anywhere;color:#284e45;font-weight:680}
+.turn-grid th:first-child{width:41%;text-align:left}
+.turn-grid tbody th{font:700 clamp(1.1rem,1.82vw,1.52rem)/1.2 Georgia,serif;vertical-align:middle}
+.turn-grid th div{display:flex;flex-direction:column;align-items:flex-start}
+.turn-bird{display:block;float:left;width:clamp(5.6rem,10vw,8rem);margin-right:.56rem;aspect-ratio:140/108;background:no-repeat center/contain}
+.turn-bird:not(.BCCH,.WTSP){display:none}
+.turn-bird.BCCH{background-image:url(chickadee.svg)}
+.turn-bird.WTSP{background-image:url(sparrow.svg)}
+#opposites .turn-grid button{padding:.24rem 0;min-height:34px;font:650 .89rem/1.2 system-ui;background:transparent;border:0;text-decoration:underline;text-underline-offset:.22rem;text-align:left}
+.turn-grid td{border-radius:.5rem;text-align:center;font-weight:610;min-width:0;overflow-wrap:anywhere;padding:.78rem 0}
+.turn-grid :is(.turn-Up,.turn-Down) i{display:inline-block;width:.94em;height:.94em;background:currentColor;clip-path:polygon(5% 78%,57% 26%,25% 26%,25% 7%,93% 7%,93% 75%,74% 75%,74% 43%,22% 95%);margin-right:.36em;vertical-align:-.04em}
+.turn-Down i{transform:scaleY(-1)}
+.turn-grid td b{display:block;font:700 clamp(1.36rem,2.5vw,2rem)/1.24 Georgia,serif;font-variant-numeric:tabular-nums}
+.turn-Up{background:#dae9cb;color:#204838}
+.turn-Down{background:#f8dec7;color:#853219}
+.turn-Uncertain,.turn-Missing{background:#e1e8eb;color:#2e4657}
+#turn-answer{font-size:1.06rem;font-weight:660}
+.turn-nav{margin:.85rem 0;align-items:flex-end}
+.turn-nav label{flex:1;min-width:0;font-size:.93rem}
+#turn-select{width:100%;color:#193d36;font-size:1rem;background:#fff;border-radius:.32rem;border:1px solid #90a598;min-height:44px;padding:.4rem;margin-top:.25rem;text-overflow:ellipsis}
+#opposites details{border-top:1px solid #c2cebe;padding:.35rem 0 .55rem}
+#opposites summary{font-weight:680;padding:.5rem 0;cursor:pointer}
+#opposites details p,#turn-proof li{font-size:.95rem;margin:.8rem 0;max-width:84ch}
+#turn-proof span{display:block}
+#turn-proof{padding-left:1rem}
+@media(max-width:770px){
+ .turn-head,.turn-box{padding:1rem}
+ .turn-box{padding-bottom:0}
+ #turn-share{margin:0;font-size:.85rem}
+ .turn-switch button{flex:1}
+ .turn-grid{border-spacing:.16rem;margin:.48rem 0}
+ .turn-bird{float:none;width:5rem;margin:0}
+ .turn-grid thead,.turn-grid tbody th{font-size:.91rem}
+ .turn-grid th:first-child{width:37%}
+ .turn-grid td b{font-size:clamp(.91rem,3.7vw,1.28rem)}
+ .turn-grid td,.turn-grid thead th{font-size:clamp(.75rem,2.95vw,.89rem);line-height:1.22}
+ #opposites .turn-grid button{font-size:.79rem}
+ .turn-nav label{flex-basis:100%}
+ #turn-answer{font-size:.94rem}
+}
+@media(max-width:450px){
+ .turn-box,.turn-head{padding:.72rem}
+ .turn-box{padding-bottom:0}
+ #opposites{margin-inline:.45rem}
+ #opposites .turn-switch button{font-size:.88rem;padding:.3rem}
+ .turn-grid td b{font-family:system-ui;font-size:clamp(.85rem,3.45vw,1rem);letter-spacing:-.05em}
+ .turn-grid td{font-size:.76rem}
+ .turn-grid tbody th{font-size:.86rem}
+}

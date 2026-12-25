@@ -5,13 +5,20 @@ A quiet listening room for comparing the **same bird species** in Pacific and At
 The arrows next to the bird picker step through the filtered species and wrap at each end. The Pacific and Atlantic buttons use the same players as the recording cards below. Switching coasts pauses the other player. Selecting another bird or recording leaves both paused until you press play again. Each button shows the XC number for its current recording. When a clip cannot play here, follow its source link or choose another clip.
 
 <!-- coolcode:guide -->
-Try the Common Loon, a Song Sparrow or a woodpecker. Pick a bird, play one recording on each coast, then change the recording or month. Clear the two-coast filter to hear birds with matches on just one side.
-Choose Find in Hotspot Ledger to check recent reports of the selected species. The reports and recordings can be from different places and dates.
-
-Open Birds over time to compare the Common Loon in British Columbia and Nova Scotia. Change the period and see whether the interval includes zero. You can also open a BirdNET CSV locally and correct a species before choosing Show recordings.
+In B.C. and Nova Scotia, Black-capped Chickadees and White-throated Sparrows show opposite long-term trends. Switch to 2014–2024 to see how many directions are still clear. Choose Find recordings to hear either species or compare recent sightings in Hotspot Ledger.
 <!-- /coolcode:guide -->
 
 A [Common Loon comparison](https://coolcode.ca/dawnchorus/?bird=Gavia+immer&both=0#comparison-heading) opens directly at the players. The link uses the published scientific name and optionally carries the two public hotspot keys `a` and `b` back to Hotspot Ledger. Local imports disable the link. Each build publishes a lightweight `data/species.json` index of scientific names with an audio URL and the source check time. Audio stays at xeno-canto and the original per-recording credits and terms apply.
+
+## Which bird gained ground?
+
+[Open the two coasts](https://coolcode.ca/dawnchorus/?turn=BC.NS.BCCH.WTSP&period=long#opposites). In 1970–2024 the survey estimated annual changes of −1.04% in B.C. and +2.46% in Nova Scotia for Black-capped Chickadee. White-throated Sparrow went the other way, +2.48% and −2.43%. Only the sparrow in B.C. has an interval clear of zero in the shorter comparison. **Find recordings** takes you back to the listening room for that species. The recordings are separate evidence.
+
+For each pair of provinces or territories and two distinct species, we require four matching long-term periods, Medium or High survey reliability and 95% credible intervals with opposite signs across both rows and columns. This selects 40 interesting examples in the 2024 extract. It cannot tell you how often reversals occur in other species. Short-term estimates are displayed without this selection. No formal difference test is implied. In the linked CSV use the four rows for the species codes BCCH and WTSP in Species_ID_en, those two regions in region_en and the matching trend_period_en. Read trend_tendence and its 0.025 and 0.975 quantiles. Interval endpoints are included when checking whether zero is covered.
+
+### Expand or customize
+
+To add a bird follow the survey refresh below and maintain the recording roster separately. For a new region, update REGIONS in scripts/survey.py and regionCodes in web/crossings.mjs. After rebuilding the survey, choose a link from the pair selector, use its turn parameter as coastPair if changing the example, update the invitation, docs and tests, and run the development checks below. Keep previous editions available when publishing a new one.
 
 ## Birds over time
 
